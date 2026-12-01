@@ -90,5 +90,10 @@ namespace WpfApplication
         {
             lblHover.Content = "Please hover over me";
         }
+
+        private void OnScrollIntoViewFailingButtonClick(object sender, RoutedEventArgs e)
+        {
+            ((Button)sender).Content = "Clicked!";
+        }
     }
 }

@@ -194,6 +194,12 @@
                         <ListBoxItem>ListBox Item #6</ListBoxItem>
                         <ListBoxItem>ListBox Item #7</ListBoxItem>
                     </ListBox>
+                    <local:ScrollIntoViewFailingButton AutomationProperties.AutomationId="ScrollIntoViewFailButton"
+                                                       Failure="Fail" Content="ScrollIntoView fails with E_FAIL"
+                                                       Click="OnScrollIntoViewFailingButtonClick" />
+                    <local:ScrollIntoViewFailingButton AutomationProperties.AutomationId="ScrollIntoViewInvalidArgumentButton"
+                                                       Failure="InvalidArgument" Content="ScrollIntoView fails with E_INVALIDARG"
+                                                       Click="OnScrollIntoViewFailingButtonClick" />
                 </StackPanel>
             </TabItem>
         </TabControl>

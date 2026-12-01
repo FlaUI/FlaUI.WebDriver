@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.ComponentModel;
+using System.Text;
 using FlaUI.Core.AutomationElements;
 using FlaUI.WebDriver.Models;
 using FlaUI.WebDriver.Services;
@@ -278,9 +279,11 @@ namespace FlaUI.WebDriver.Controllers
             {
                 element.Patterns.ScrollItem.PatternOrDefault?.ScrollIntoView();
             }
-            catch (InvalidOperationException e)
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException or Win32Exception)
             {
-                // Ignore if scroll fails because of "Operation is not valid due to the current state of the object"
+                // Scrolling into view is best effort. Besides "Operation is not valid due to the current state of the object",
+                // some providers expose ScrollItem but always fail ScrollIntoView: Flutter with E_FAIL, which FlaUI wraps in a
+                // Win32Exception, and Eclipse SWT with E_INVALIDARG, which surfaces as an ArgumentException.
                 _logger.LogDebug(e, "Ignoring exception: Could not scroll element {Element} into view", element);
             }
         }

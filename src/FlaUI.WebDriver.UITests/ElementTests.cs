@@ -271,6 +271,20 @@ namespace FlaUI.WebDriver.UITests
             Assert.That(element.Text, Is.EqualTo("Invoked!"));
         }
 
+        [TestCase("ScrollIntoViewFailButton")]
+        [TestCase("ScrollIntoViewInvalidArgumentButton")]
+        public void Click_ScrollIntoViewFails_ClicksElement(string elementAccessibilityId)
+        {
+            var driverOptions = FlaUIDriverOptions.TestApp();
+            using var driver = new RemoteWebDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            driver.FindElement(ExtendedBy.AccessibilityId("MoreControlsTab")).Click();
+            var element = driver.FindElement(ExtendedBy.AccessibilityId(elementAccessibilityId));
+
+            element.Click();
+
+            Assert.That(element.Text, Is.EqualTo("Clicked!"));
+        }
+
         [Test]
         public void GetElementRect_Default_IsSupported()
         {
