@@ -20,6 +20,7 @@
             <MenuItem Header="_File">
                 <MenuItem Header="E_xit" />
                 <MenuItem Header="Open Window 1" Click="MenuItem_Click" />
+                <MenuItem Header="Open Native Window" Click="OnOpenNativeWindow" />
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="Copy">

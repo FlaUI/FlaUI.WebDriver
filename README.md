@@ -183,6 +183,15 @@ const result = driver.executeScript("powerShell", [{ command: `1+1` }]);
 
 To enable easy switching from appium-windows-driver, there is a rudimentary implementation of `windows: click`, `windows: hover`, `windows: scroll`, `windows: keys`, `windows: getClipboard`, `windows: setClipboard` and `windows: clearClipboard`.
 
+`windows: keys` focuses the current window before typing. Some apps keep the keyboard focus in a child window and don't hand it back to it when their top-level window receives the focus (e.g. Flutter): pass `focusWindow: false` to type into the element that already has the focus.
+
+```C#
+driver.ExecuteScript("windows: keys", new Dictionary<string, object> {
+    ["focusWindow"] = false,
+    ["actions"] = new[] { new Dictionary<string, object> { ["text"] = "abc" } }
+});
+```
+
 ## Supported WebDriver Commands
 
 | Method | URI Template                                                   | Command                        | Implemented                        |

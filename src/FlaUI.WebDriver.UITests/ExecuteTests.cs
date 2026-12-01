@@ -4,6 +4,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Remote;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace FlaUI.WebDriver.UITests
 {
@@ -110,6 +111,40 @@ namespace FlaUI.WebDriver.UITests
 
             string activeElementText = driver.SwitchTo().ActiveElement().Text;
             Assert.That(activeElementText, Is.EqualTo("Test "));
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsKeysWithoutFocusingWindow_TypesIntoFocusedChildWindow()
+        {
+            var driverOptions = FlaUIDriverOptions.TestApp();
+            using var driver = new RemoteWebDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            var mainWindowHandle = driver.CurrentWindowHandle;
+            driver.FindElement(ExtendedBy.NonCssName("_File")).Click();
+            driver.FindElement(ExtendedBy.NonCssName("Open Native Window")).Click();
+            driver.SwitchTo().Window(driver.WindowHandles.Single(handle => handle != mainWindowHandle));
+            var element = driver.FindElement(ExtendedBy.AccessibilityId("1001"));
+            element.Click();
+
+            driver.ExecuteScript("windows: keys", new Dictionary<string, object> {
+                ["focusWindow"] = false,
+                ["actions"] = new[] { new Dictionary<string, object> { ["text"] = "abc" } }
+            });
+
+            Assert.That(() => element.Text, Is.EqualTo("abc").After(2000, 50));
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsKeysFocusWindowNotBoolean_ThrowsInvalidArgument()
+        {
+            var driverOptions = FlaUIDriverOptions.TestApp();
+            using var driver = new RemoteWebDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+
+            void SendKeys() => driver.ExecuteScript("windows: keys", new Dictionary<string, object> {
+                ["focusWindow"] = "no",
+                ["actions"] = new[] { new Dictionary<string, object> { ["text"] = "abc" } }
+            });
+
+            Assert.That(SendKeys, Throws.TypeOf<WebDriverArgumentException>());
         }
     }
 }

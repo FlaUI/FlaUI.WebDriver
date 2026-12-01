@@ -194,7 +194,21 @@ namespace FlaUI.WebDriver.Controllers
             {
                 throw WebDriverResponseException.InvalidArgument("Expected a \"actions\" property of the first argument for the windows: keys script");
             }
-            session.CurrentWindow.FocusNative();
+            var focusWindow = true;
+            if (windowsKeysArgs.TryGetProperty("focusWindow", out var focusWindowJson))
+            {
+                if (focusWindowJson.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                {
+                    throw WebDriverResponseException.InvalidArgument("Expected the \"focusWindow\" property of the windows: keys script to be a boolean");
+                }
+                focusWindow = focusWindowJson.GetBoolean();
+            }
+            // Focusing the top-level window takes the keyboard focus away from a focused child window whose app
+            // only forwards the focus on activation (e.g. Flutter), so callers that already focused the element can skip it.
+            if (focusWindow)
+            {
+                session.CurrentWindow.FocusNative();
+            }
             if (actionsJson.ValueKind == JsonValueKind.Array)
             {
                 var actions = JsonSerializer.Deserialize<List<WindowsKeyScript>>(actionsJson, new JsonSerializerOptions() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
