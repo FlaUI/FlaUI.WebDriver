@@ -81,6 +81,11 @@ namespace WpfApplication
             _subWindow.Show();
         }
 
+        private void OnOpenNativeWindow(object sender, RoutedEventArgs e)
+        {
+            NativeEditWindow.Open();
+        }
+
         private void LabelWithHover_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
         {
             lblHover.Content = "Hovered!";
