@@ -183,6 +183,20 @@ const result = driver.executeScript("powerShell", [{ command: `1+1` }]);
 
 To enable easy switching from appium-windows-driver, there is a rudimentary implementation of `windows: click`, `windows: hover`, `windows: scroll`, `windows: keys`, `windows: getClipboard`, `windows: setClipboard` and `windows: clearClipboard`.
 
+`windows: invoke` activates an element through UI Automation instead of the mouse, so it also works when the window is covered or in the background. It takes the element's id and uses the first pattern the element supports: Invoke, Toggle, SelectionItem (selects the element) or LegacyIAccessible (does its default action).
+
+Using the Appium WebDriver C# client, where `element` is an `AppiumElement`:
+
+```C#
+driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = element.Id });
+```
+
+Using the WebdriverIO JavaScript client:
+
+```JavaScript
+await driver.executeScript("windows: invoke", [{ elementId: element.elementId }]);
+```
+
 ## Supported WebDriver Commands
 
 | Method | URI Template                                                   | Command                        | Implemented                        |
