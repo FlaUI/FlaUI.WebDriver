@@ -1,9 +1,11 @@
 ﻿using FlaUI.WebDriver.UITests.TestUtil;
 using NUnit.Framework;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Appium.Windows;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Remote;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace FlaUI.WebDriver.UITests
 {
@@ -32,6 +34,73 @@ namespace FlaUI.WebDriver.UITests
 
             string activeElementText = driver.SwitchTo().ActiveElement().Text;
             Assert.That(activeElementText, Is.EqualTo("Test TextBox"));
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsInvokeButton_InvokesButton()
+        {
+            var driverOptions = FlaUIAppiumDriverOptions.TestApp();
+            using var driver = new WindowsDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            var element = driver.FindElement(ExtendedBy.AccessibilityId("InvokableButton"));
+
+            driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = element.Id });
+
+            Assert.That(element.Text, Is.EqualTo("Invoked!"));
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsInvokeCheckBox_TogglesCheckBox()
+        {
+            var driverOptions = FlaUIAppiumDriverOptions.TestApp();
+            using var driver = new WindowsDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            var element = driver.FindElement(ExtendedBy.AccessibilityId("SimpleCheckBox"));
+
+            driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = element.Id });
+
+            Assert.That(element.Selected, Is.True);
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsInvokeRadioButton_SelectsRadioButton()
+        {
+            var driverOptions = FlaUIAppiumDriverOptions.TestApp();
+            using var driver = new WindowsDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            var element = driver.FindElement(ExtendedBy.AccessibilityId("RadioButton1"));
+
+            driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = element.Id });
+
+            Assert.That(element.Selected, Is.True);
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsInvokeWindowCovered_InvokesButton()
+        {
+            var driverOptions = FlaUIAppiumDriverOptions.TestApp();
+            using var driver = new WindowsDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+            var element = driver.FindElement(ExtendedBy.AccessibilityId("InvokableButton"));
+            var mainWindowHandle = driver.CurrentWindowHandle;
+            var mainWindowPosition = driver.Manage().Window.Position;
+            var mainWindowSize = driver.Manage().Window.Size;
+            driver.FindElement(ExtendedBy.NonCssName("_File")).Click();
+            driver.FindElement(ExtendedBy.NonCssName("Open Window 1")).Click();
+            driver.SwitchTo().Window(driver.WindowHandles.Single(handle => handle != mainWindowHandle));
+            driver.Manage().Window.Position = mainWindowPosition;
+            driver.Manage().Window.Size = mainWindowSize;
+
+            driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = element.Id });
+
+            Assert.That(element.Text, Is.EqualTo("Invoked!"));
+        }
+
+        [Test]
+        public void ExecuteScript_WindowsInvokeUnknownElement_ThrowsNoSuchElement()
+        {
+            var driverOptions = FlaUIDriverOptions.TestApp();
+            using var driver = new RemoteWebDriver(WebDriverFixture.WebDriverUrl, driverOptions);
+
+            void Invoke() => driver.ExecuteScript("windows: invoke", new Dictionary<string, object> { ["elementId"] = "unknown" });
+
+            Assert.That(Invoke, Throws.TypeOf<NoSuchElementException>());
         }
 
         [Test]

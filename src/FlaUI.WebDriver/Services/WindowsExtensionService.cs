@@ -106,6 +106,49 @@ namespace FlaUI.WebDriver.Services
             await Task.Yield();
         }
 
+        public async Task ExecuteInvokeScript(Session session, WindowsInvokeScript action)
+        {
+            if (action.ElementId == null)
+            {
+                throw WebDriverResponseException.InvalidArgument("Expected an \"elementId\" property for the windows: invoke script");
+            }
+            var element = session.FindKnownElementById(action.ElementId);
+            if (element == null)
+            {
+                throw WebDriverResponseException.ElementNotFound(action.ElementId);
+            }
+
+            // Activates the element through UI Automation rather than the mouse, so it also works on a covered or
+            // background window. The first pattern the element supports wins.
+            var patterns = element.Patterns;
+            if (patterns.Invoke.TryGetPattern(out var invokePattern))
+            {
+                _logger.LogDebug("Invoking element {ElementId}", action.ElementId);
+                invokePattern.Invoke();
+            }
+            else if (patterns.Toggle.TryGetPattern(out var togglePattern))
+            {
+                _logger.LogDebug("Toggling element {ElementId}", action.ElementId);
+                togglePattern.Toggle();
+            }
+            else if (patterns.SelectionItem.TryGetPattern(out var selectionItemPattern))
+            {
+                _logger.LogDebug("Selecting element {ElementId}", action.ElementId);
+                selectionItemPattern.Select();
+            }
+            else if (patterns.LegacyIAccessible.TryGetPattern(out var legacyIAccessiblePattern))
+            {
+                _logger.LogDebug("Doing the default action of element {ElementId}", action.ElementId);
+                legacyIAccessiblePattern.DoDefaultAction();
+            }
+            else
+            {
+                throw WebDriverResponseException.UnsupportedOperation(
+                    $"Element {action.ElementId} supports neither the Invoke, Toggle, SelectionItem nor LegacyIAccessible pattern");
+            }
+            await Task.Yield();
+        }
+
         public async Task ExecuteScrollScript(Session session, WindowsScrollScript action)
         {
             if (action.ModifierKeys != null)
